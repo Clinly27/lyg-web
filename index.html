@@ -657,9 +657,9 @@ body::before{
 <audio id="snd-wind" preload="auto"></audio>
 <audio id="snd-fire" preload="auto" loop></audio>
 <!-- 背景音乐 -->
-<audio id="snd-bgm-invest" src="推理bgm.mp3" preload="auto" loop autoplay></audio>
-<audio id="snd-bgm-talk" src="《Shall we talk》.mp3" preload="auto"></audio>
-<audio id="snd-bgm-final" src="《富士山下》.mp3" preload="auto" loop></audio>
+<audio id="snd-bgm-invest" src="reason_bgm.mp3" preload="auto" loop autoplay></audio>
+<audio id="snd-bgm-talk" src="shall_we_talk.mp3" preload="auto"></audio>
+<audio id="snd-bgm-final" src="fuji_mountain.mp3" preload="auto" loop></audio>
 
 <!-- ========== 全局返回按钮 ========== -->
 <button class="back-btn" id="backBtn" title="返回上一页" onclick="goBack()">←</button>
@@ -857,25 +857,25 @@ body::before{
 // ---- 音频资源路径（可自由替换）----
 const AUDIO_PATH = '';
 const AUDIO = {
-  'switch':      '轻脆开关咔哒声.mp3',
-  'paper':       '../弹窗.mp3',
-  'typewriter':  '键盘打字.mp3',
-  'error':       '报错嗡鸣.mp3',
-  'seal':        '火漆封印熔蜡盖章重音.mp3',
-  'tear':        '纸张撕裂.mp3',
-  'lock':        '短促金属锁定咔哒声.mp3',
-  'answer':      '回答正确提示音.mp3',
-  'wax':         '封蜡滴落.mp3',
-  'snap':        '轻微纸张回弹弹动声.mp3',
-  'burn':        '销毁燃烧轻噼啪.mp3',
-  'gold':        '柔和金光嗡鸣氛围音.mp3',
-  'ding':        '金属小颗粒弹跳清脆叮咚声.mp3',
-  'fold':        '纸张折叠收纳.mp3',
-  'wind':        '吹灭蜡烛风声.mp3',
-  'fire':        '火焰燃烧.mp3',
-  'bgm-invest':  '推理bgm.mp3',
-  'bgm-talk':    '《Shall we talk》.mp3',
-  'bgm-final':   '《富士山下》.mp3'
+  'switch':      'switch_click.mp3',
+  'paper':       'popup_sound.mp3',
+  'typewriter':  'keyboard_type.mp3',
+  'error':       'error_buzz.mp3',
+  'seal':        'seal_stamp.mp3',
+  'tear':        'paper_tear.mp3',
+  'lock':        'metal_lock_click.mp3',
+  'answer':      'correct_tip.mp3',
+  'wax':         'wax_drip.mp3',
+  'snap':        'paper_bounce.mp3',
+  'burn':        'burn_crackle.mp3',
+  'gold':        'golden_hum.mp3',
+  'ding':        'particle_bounce.mp3',
+  'fold':        'paper_fold.mp3',
+  'wind':        'candle_wind.mp3',
+  'fire':        'fire_burn.mp3',
+  'bgm-invest':  'reason_bgm.mp3',
+  'bgm-talk':    'shall_we_talk.mp3',
+  'bgm-final':   'fuji_mountain.mp3'
 };
 
 // ---- 身份核验 ----
@@ -886,12 +886,12 @@ const TARGET_DAY = '31';
 
 // ---- 剪影图片（使用目录中现有图片，可替换为自定义图片路径）----
 const SILHOUETTE_IMAGES = [
-  '乔治.webp',
-  '奶龙.jpg',
-  '懒羊羊.jpg',
-  '男友照片.jpg',  // 正确人像（索引3）
-  '熊二.webp',
-  '我的照片.jpg'
+  'george.webp',
+  'milk_dragon.jpg',
+  'lazy_sheep.jpg',
+  'boyfriend_photo.jpg',  // 正确人像（索引3）
+  'bear_two.webp',
+  'my_photo.jpg'
 ];
 const CORRECT_SILHOUETTE_INDEX = 3;
 
