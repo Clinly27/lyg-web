@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>生辰密案：LYG生辰专项勘验案卷 SC-0731</title>
+<style>
+/* ========== 全局CSS变量 ========== */
+:root {
+  --bg-main: #121418;
+  --paper-dark: #2c2823;
+  --paper-light: #e8e6e1;
+  --gold: #d4b478;
+  --text-main: #f0efeb;
+  --text-handwrite: #c9b89c;
+  --disable: #555555;
+  --red: #c0392b;
+}
+
+/* ========== 基础重置 ========== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:'STSong','Noto Serif SC','SimSun','Songti SC',serif;
+  background:var(--bg-main);
+  color:var(--text-main);
+  min-height:100dvh;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+  position:relative;
+}
+
+/* ========== 背景流光纹理 ========== */
+body::before{
+  content:'';
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 20%, rgba(212,180,120,0.04) 0%, transparent 60%),
+             radial-gradient(ellipse at 70% 60%, rgba(212,180,120,0.03) 0%, transparent 60%),
+             radial-gradient(ellipse at 50% 80%, rgba(212,180,120,0.05) 0%, transparent 50%);
+  animation:bgFlow 8s ease-in-out infinite alternate;
+}
+@keyframes bgFlow{
+  0%{opacity:0.6;transform:scale(1)}
+  100%{opacity:1;transform:scale(1.05)}
+}
+
+/* ========== 页面容器 ========== */
+.page{
+  position:relative;z-index:1;
+  display:none;flex-direction:column;align-items:center;
+  min-height:100dvh;padding:20px 16px 100px;
+  max-width:480px;margin:0 auto;
+}
+.page.active{display:flex}
+
+/* ========== 全局音频按钮 ========== */
+.back-btn{
+  position:fixed;top:16px;left:16px;z-index:1000;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(44,40,35,0.85);border:1px solid rgba(212,180,120,0.3);
+  color:var(--gold);font-size:16px;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  transition:all 0.3s;backdrop-filter:blur(4px);line-height:1;
+}
+.back-btn.show{display:flex}
+.back-btn:hover{transform:scale(1.1);border-color:var(--gold);box-shadow:0 0 10px rgba(212,180,120,0.3)}
+
+.audio-btn{
+  position:fixed;top:16px;right:60px;z-index:1000;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(44,40,35,0.85);border:1px solid var(--gold);
+  color:var(--gold);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.3s;backdrop-filter:blur(4px);
+}
+.audio-btn:hover{transform:scale(1.1);box-shadow:0 0 12px rgba(212,180,120,0.3)}
+.audio-btn.muted{color:var(--disable);border-color:var(--disable)}
+
+/* ========== 全局侧边卷宗栏 ========== */
+.dossier-panel{
+  position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:999;
+  width:120px;padding:12px 10px;
+  background:rgba(44,40,35,0.75);backdrop-filter:blur(6px);
+  border:1px solid rgba(212,180,120,0.3);border-radius:8px;
+  font-size:10px;color:var(--text-handwrite);line-height:1.6;
+  transition:all 0.35s;cursor:pointer;overflow:hidden;
+}
+.dossier-panel:hover{transform:translateY(-50%) scale(1.06)}
+.dossier-panel .title{color:var(--gold);font-size:11px;font-weight:bold;margin-bottom:6px;text-align:center}
+.dossier-panel .divider{border-top:1px dashed rgba(212,180,120,0.3);margin:6px 0}
+.dossier-panel .foot{font-size:8px;color:var(--disable);text-align:center;margin-top:4px}
+.dossier-panel .dossier-body{transition:all 0.35s;max-height:300px;opacity:1}
+.dossier-panel.collapsed{width:36px;padding:10px 6px;border-radius:50%}
+.dossier-panel.collapsed .dossier-body{max-height:0;opacity:0;margin:0;padding:0}
+.dossier-panel.collapsed .divider{display:none}
+.dossier-panel.collapsed .title{font-size:14px;margin:0;writing-mode:horizontal-tb}
+
+/* ========== 弹窗系统 ========== */
+.popup-overlay{
+  position:fixed;inset:0;z-index:2000;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;
+}
+.popup-overlay.show{display:flex}
+.popup-card{
+  background:linear-gradient(135deg, #3a342d 0%, #2c2823 50%, #3a342d 100%);
+  border:2px solid var(--gold);border-radius:12px;
+  padding:28px 24px 20px;max-width:340px;width:90%;
+  position:relative;box-shadow:0 8px 40px rgba(0,0,0,0.6);
+  animation:popupIn 0.5s ease-out;
+}
+@keyframes popupIn{
+  0%{opacity:0;transform:scale(0.8) translateY(20px)}
+  100%{opacity:1;transform:scale(1) translateY(0)}
+}
+.popup-card .popup-text{
+  color:var(--paper-light);font-size:15px;line-height:1.8;
+  font-family:'STKaiti','KaiTi','楷体',serif;
+  text-align:center;margin-bottom:16px;
+}
+.popup-card .popup-close{
+  text-align:right;font-size:11px;color:var(--text-handwrite);
+  cursor:pointer;transition:color 0.3s;
+}
+.popup-card .popup-close:hover{color:var(--gold)}
+
+/* ========== 底部跳转按钮 ========== */
+.nav-btn{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:100;
+  padding:14px 32px;border-radius:28px;font-size:15px;font-family:inherit;
+  cursor:pointer;transition:all 0.4s;
+  background:var(--disable);color:#999;border:2px solid var(--disable);
+  letter-spacing:1px;white-space:nowrap;
+}
+.nav-btn.unlocked{
+  background:linear-gradient(135deg, #3a2e1e 0%, #2c2823 100%);
+  color:var(--gold);border-color:var(--gold);
+  box-shadow:0 0 20px rgba(212,180,120,0.4), 0 0 60px rgba(212,180,120,0.15);
+  animation:btnGlow 2s ease-in-out infinite;
+  cursor:pointer;
+}
+.nav-btn.unlocked:hover{transform:translateX(-50%) scale(1.05)}
+@keyframes btnGlow{
+  0%,100%{box-shadow:0 0 20px rgba(212,180,120,0.4),0 0 60px rgba(212,180,120,0.15)}
+  50%{box-shadow:0 0 30px rgba(212,180,120,0.6),0 0 80px rgba(212,180,120,0.25)}
+}
+
+/* ========== 打字机动画 ========== */
+.typewriter{display:inline}
+.typewriter .char{opacity:0;animation:charIn 0.08s forwards}
+@keyframes charIn{to{opacity:1}}
+
+/* ========== 抖动动画 ========== */
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-6px)}
+  80%{transform:translateX(6px)}
+}
+.shake{animation:shake 0.3s ease}
+
+/* ========== 淡入 ========== */
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn 0.5s ease forwards}
+
+/* ========== 页面标题 ========== */
+.page-title{
+  font-size:22px;color:var(--gold);text-align:center;
+  margin:40px 0 8px;letter-spacing:3px;font-weight:bold;
+}
+.page-subtitle{
+  font-size:13px;color:var(--text-handwrite);text-align:center;
+  margin-bottom:20px;letter-spacing:1px;
+}
+
+/* ========== 提示框 ========== */
+.hint-box{
+  background:rgba(44,40,35,0.5);border-left:3px solid var(--gold);
+  padding:12px 14px;border-radius:4px;margin-bottom:20px;width:100%;
+  font-size:12px;color:var(--text-handwrite);line-height:1.6;
+}
+
+/* ========== PAGE0 登录页 ========== */
+.page0-title{
+  font-size:28px;color:var(--gold);text-align:center;
+  margin:60px 0 8px;letter-spacing:6px;font-weight:bold;
+}
+.page0-subtitle{
+  font-size:13px;color:var(--text-handwrite);text-align:center;
+  margin-bottom:8px;letter-spacing:2px;
+}
+.sys-broadcast{
+  background:#1a1a1a;border:1px solid #333;border-radius:6px;
+  padding:14px 16px;margin:20px 0;width:100%;
+  font-size:11px;color:#888;line-height:1.7;text-align:center;
+  font-family:'Courier New',monospace;
+}
+.sys-broadcast .blink{cursor:text;animation:blink 1.2s infinite}
+@keyframes blinker{50%{opacity:0.4}}
+
+.login-form{
+  width:100%;display:flex;flex-direction:column;gap:14px;margin-top:8px;
+}
+.login-form input{
+  width:100%;padding:14px 16px;border-radius:8px;
+  background:rgba(44,40,35,0.4);border:1px solid rgba(212,180,120,0.3);
+  color:var(--text-main);font-size:15px;font-family:inherit;
+  outline:none;transition:border-color 0.3s;
+}
+.login-form input:focus{border-color:var(--gold)}
+.login-form input::placeholder{color:#666}
+.birthday-row{
+  display:flex;gap:8px;align-items:center;
+}
+.birthday-row select{
+  flex:1;padding:12px 8px;border-radius:8px;
+  background:rgba(44,40,35,0.4);border:1px solid rgba(212,180,120,0.3);
+  color:var(--text-main);font-size:14px;font-family:inherit;
+  outline:none;cursor:pointer;text-align:center;
+  -webkit-appearance:none;appearance:none;
+}
+.birthday-row select:focus{border-color:var(--gold)}
+.birthday-row select option{background:#2c2823;color:var(--text-main)}
+.birthday-label{
+  font-size:12px;color:var(--text-handwrite);margin-bottom:-8px;
+}
+.submit-btn{
+  width:100%;padding:14px;border-radius:25px;
+  background:linear-gradient(135deg, #4a3828 0%, #3a2e1e 100%);
+  color:var(--gold);border:1px solid var(--gold);
+  font-size:15px;font-family:inherit;cursor:pointer;
+  letter-spacing:2px;transition:all 0.3s;
+}
+.submit-btn:hover{box-shadow:0 0 20px rgba(212,180,120,0.3)}
+.submit-btn:active{transform:scale(0.97)}
+.error-msg{
+  color:var(--red);font-size:12px;text-align:center;min-height:20px;
+  transition:all 0.3s;
+}
+
+/* ========== PAGE1 剪影页 ========== */
+.clue-cards{width:100%;display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.clue-card{
+  background:rgba(44,40,35,0.4);border:1px solid rgba(212,180,120,0.15);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--text-handwrite);
+  display:flex;align-items:center;gap:10px;
+}
+.clue-card .clue-num{
+  width:22px;height:22px;border-radius:50%;border:1px solid var(--gold);
+  color:var(--gold);font-size:11px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.silhouette-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-bottom:16px;
+}
+.silhouette-card{
+  aspect-ratio:3/4;border-radius:10px;overflow:hidden;
+  border:2px solid transparent;cursor:pointer;
+  transition:all 0.3s;position:relative;
+  background:#1a1a1a;
+}
+.silhouette-card img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(0.15) sepia(0.3);
+  transition:filter 0.5s;
+}
+.silhouette-card:hover{transform:scale(1.04);border-color:rgba(212,180,120,0.4)}
+.silhouette-card:hover img{filter:brightness(1) sepia(0)}
+.silhouette-card.correct-pulse{
+  border-color:var(--gold);transform:scale(1.2);z-index:10;
+  box-shadow:0 0 30px rgba(212,180,120,0.6);
+  animation:pulseGold 1.2s ease-in-out infinite;
+}
+@keyframes pulseGold{
+  0%,100%{box-shadow:0 0 20px rgba(212,180,120,0.4)}
+  50%{box-shadow:0 0 40px rgba(212,180,120,0.8)}
+}
+.silhouette-card.wrong-shake{animation:shake 0.3s ease}
+.silhouette-hint{font-size:11px;color:var(--red);text-align:center;min-height:18px}
+.match-result{
+  display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:1200;width:85%;max-width:380px;padding:24px 20px;
+  background:rgba(44,40,35,0.94);backdrop-filter:blur(8px);
+  border:1px solid var(--gold);border-radius:12px;
+  font-size:14px;color:var(--text-handwrite);line-height:1.9;text-align:center;
+  box-shadow:0 8px 40px rgba(0,0,0,0.5);
+}
+.match-result.show{display:block;animation:matchIn 0.5s ease forwards}
+@keyframes matchIn{from{opacity:0}to{opacity:1}}
+
+/* ========== PAGE2 测评页 ========== */
+.quiz-progress{
+  font-size:14px;color:var(--gold);text-align:center;margin-bottom:16px;
+  letter-spacing:1px;
+}
+.quiz-list{width:100%;display:flex;flex-direction:column;gap:16px}
+.quiz-card{
+  background:rgba(44,40,35,0.4);border:1px solid rgba(212,180,120,0.15);
+  border-radius:10px;padding:16px;transition:all 0.3s;
+}
+.quiz-card.locked{border-color:rgba(212,180,120,0.4)}
+.quiz-question{font-size:14px;color:var(--text-main);margin-bottom:12px;line-height:1.5}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-option{
+  padding:11px 14px;border-radius:20px;border:1px solid rgba(212,180,120,0.25);
+  background:transparent;color:var(--text-main);font-size:13px;font-family:inherit;
+  cursor:pointer;transition:all 0.3s;text-align:left;
+}
+.quiz-option:hover:not(.disabled){border-color:var(--gold);background:rgba(212,180,120,0.08)}
+.quiz-option.disabled{pointer-events:none}
+.quiz-option.correct{background:rgba(212,180,120,0.2);border-color:var(--gold);color:var(--gold)}
+.quiz-option.correct::after{content:' ✓';font-weight:bold}
+.quiz-option.wrong{background:rgba(192,57,43,0.2);border-color:var(--red);color:var(--red)}
+.quiz-feedback{font-size:11px;color:var(--red);text-align:center;margin-top:8px;min-height:16px}
+.seal-overlay{
+  position:fixed;inset:0;z-index:1500;pointer-events:none;
+  display:none;align-items:center;justify-content:center;
+}
+.seal-overlay.show{display:flex}
+.seal-stamp{
+  font-size:80px;color:var(--gold);opacity:0;
+  transform:scale(3) rotate(-15deg);
+  animation:sealDrop 0.8s ease-out forwards;
+  text-shadow:0 0 40px rgba(212,180,120,0.6);
+}
+@keyframes sealDrop{
+  0%{opacity:0;transform:scale(3) rotate(-15deg)}
+  60%{opacity:1;transform:scale(0.9) rotate(-5deg)}
+  100%{opacity:0.9;transform:scale(1) rotate(-8deg)}
+}
+
+/* ========== PAGE3 拖拽销毁页 ========== */
+.drag-area{display:flex;gap:12px;width:100%;min-height:400px}
+.drag-source{flex:1;display:flex;flex-direction:column;gap:8px}
+.drag-card{
+  perspective:800px;min-height:52px;
+  cursor:pointer;user-select:none;-webkit-user-select:none;
+  touch-action:none;
+}
+.drag-card-inner{
+  position:relative;width:100%;height:100%;min-height:52px;
+  transition:transform 0.5s ease;transform-style:preserve-3d;
+}
+.drag-card.flipped .drag-card-inner{transform:rotateY(180deg)}
+.drag-card-front,.drag-card-back{
+  position:absolute;inset:0;
+  padding:11px 12px;border-radius:8px;font-size:11px;line-height:1.5;
+  border:1px solid rgba(212,180,120,0.2);
+  backface-visibility:hidden;
+  display:flex;align-items:center;
+}
+.drag-card-front{
+  background:rgba(44,40,35,0.7);color:var(--gold);
+  justify-content:center;font-size:13px;letter-spacing:1px;
+  border:1px solid rgba(212,180,120,0.35);
+}
+.drag-card-back{
+  background:rgba(44,40,35,0.7);color:var(--text-handwrite);
+  transform:rotateY(180deg);
+}
+.drag-card.dragging .drag-card-inner{opacity:0.5;transform:scale(0.95)}
+.drag-card.destroying{animation:destroyAnim 0.7s ease forwards;pointer-events:none}
+@keyframes destroyAnim{
+  0%{opacity:1;transform:scale(1);filter:brightness(1)}
+  30%{opacity:0.6;transform:scale(0.9);filter:brightness(0.3) blur(1px)}
+  60%{opacity:0.2;transform:scale(0.7);filter:brightness(0) blur(3px)}
+  100%{opacity:0;transform:scale(0.3);filter:brightness(0) blur(8px)}
+}
+.drag-card.snapback{animation:snapBack 0.4s ease}
+@keyframes snapBack{
+  0%{transform:translateX(40px);opacity:0.5}
+  60%{transform:translateX(-8px)}
+  100%{transform:translateX(0);opacity:1}
+}
+.drag-target{
+  width:120px;border:2px dashed rgba(212,180,120,0.4);border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(44,40,35,0.3);position:relative;overflow:hidden;
+  transition:all 0.3s;
+}
+.drag-target.hover{border-color:var(--gold);background:rgba(212,180,120,0.1);box-shadow:0 0 20px rgba(212,180,120,0.2)}
+.drag-target .bag-icon{font-size:40px;opacity:0.7}
+.drag-target .bag-label{font-size:11px;color:var(--text-handwrite);margin-top:6px}
+.drag-progress{font-size:12px;color:var(--text-handwrite);text-align:center;margin:12px 0}
+.destroy-complete{display:none;width:100%;padding:16px;text-align:center;font-size:13px;color:var(--text-handwrite);line-height:1.7}
+.destroy-complete.show{display:block}
+
+/* ========== PAGE4 胶囊页 ========== */
+.storage-container{
+  width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;
+}
+.capsule{
+  aspect-ratio:1;border-radius:50% 50% 10px 10px;
+  background:linear-gradient(135deg, #5a4828 0%, #8b7332 50%, #5a4828 100%);
+  border:2px solid var(--gold);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;transition:all 0.3s;position:relative;
+  box-shadow:0 4px 15px rgba(212,180,120,0.25);
+}
+.capsule:hover:not(.taken){transform:translateY(-6px);box-shadow:0 8px 25px rgba(212,180,120,0.4)}
+.capsule.taken{opacity:0.15;pointer-events:none;transform:scale(0.7)}
+.capsule .cap-num{font-size:12px;color:rgba(255,255,255,0.8)}
+.archive-bag{
+  width:100%;min-height:60px;border:2px dashed rgba(212,180,120,0.3);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  flex-wrap:wrap;gap:6px;padding:12px;margin:12px 0;
+  transition:all 0.3s;
+}
+.archive-bag.sealed{border-color:var(--gold);background:rgba(212,180,120,0.08);box-shadow:0 0 25px rgba(212,180,120,0.2)}
+.floating-bless{
+  position:fixed;z-index:500;font-size:13px;color:var(--gold);
+  pointer-events:none;animation:floatUp 2s ease-out forwards;
+  font-family:'STKaiti','KaiTi','楷体',serif;
+}
+@keyframes floatUp{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-80px) scale(1.2)}
+}
+.collect-progress{font-size:13px;color:var(--gold);text-align:center;margin:8px 0}
+.collect-complete{display:none;width:100%;text-align:center;font-size:13px;color:var(--text-handwrite);line-height:1.7}
+.collect-complete.show{display:block}
+
+/* ========== PAGE5 心愿页 ========== */
+.wish-paper{
+  width:100%;min-height:200px;padding:20px 16px;border-radius:8px;
+  background:linear-gradient(#2c2823 0%, #2c2823 calc(100% - 1px), rgba(212,180,120,0.1) calc(100% - 1px));
+  background-size:100% 32px;
+  border:1px solid rgba(212,180,120,0.3);
+  position:relative;overflow:hidden;
+}
+.wish-paper textarea{
+  width:100%;min-height:180px;background:transparent;border:none;
+  color:var(--text-main);font-size:16px;font-family:'STKaiti','KaiTi','楷体',serif;
+  line-height:32px;resize:none;outline:none;
+}
+.wish-paper textarea::placeholder{color:#666}
+.wish-paper.locked{opacity:0.6;pointer-events:none}
+.wish-submit-btn{
+  margin-top:16px;padding:14px 32px;border-radius:25px;
+  background:linear-gradient(135deg, #4a3828 0%, #3a2e1e 100%);
+  color:var(--gold);border:1px solid var(--gold);
+  font-size:15px;font-family:inherit;cursor:pointer;letter-spacing:2px;
+  transition:all 0.3s;
+}
+.wish-submit-btn:hover{box-shadow:0 0 20px rgba(212,180,120,0.3)}
+.wish-feedback{font-size:11px;color:var(--disable);text-align:center;margin-top:10px;min-height:18px}
+.seal-anim{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1500;
+  pointer-events:none;display:none;
+}
+.seal-anim.show{
+  display:block;animation:sealStamp 2s ease-out forwards;
+}
+@keyframes sealStamp{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(2)}
+  30%{opacity:1;transform:translate(-50%,-50%) scale(0.9)}
+  50%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(0.3)}
+}
+/* 信纸折叠成信封 */
+.wish-paper.folding{
+  animation:foldToEnvelope 1.2s ease-in-out forwards;
+  overflow:hidden;
+}
+@keyframes foldToEnvelope{
+  0%{transform:scaleY(1);border-radius:8px;background:linear-gradient(#2c2823 0%, #2c2823 calc(100% - 1px), rgba(212,180,120,0.1) calc(100% - 1px));background-size:100% 32px}
+  30%{transform:scaleY(0.7);border-radius:8px}
+  60%{transform:scaleY(0.3) scaleX(1.02);border-radius:4px;background:linear-gradient(135deg, #3a3428 0%, #4a3d2e 50%, #3a3428 100%)}
+  100%{transform:scaleY(0.18) scaleX(1.04);border-radius:2px;background:linear-gradient(135deg, #4a3d2e 0%, #5a4a35 50%, #4a3d2e 100%);box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+}
+/* 信封最终态 */
+.wish-paper.envelope{
+  min-height:auto;height:80px;border-radius:2px;overflow:visible;
+  background:linear-gradient(135deg, #4a3d2e 0%, #5a4a35 50%, #4a3d2e 100%);
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);
+  display:flex;align-items:center;justify-content:center;
+}
+/* 蜡油滴落 */
+.wax-drip{
+  position:absolute;z-index:5;pointer-events:none;
+  width:8px;height:0;border-radius:0 0 4px 4px;
+  background:linear-gradient(180deg, #d4b478 0%, #b8942e 100%);
+  animation:waxFall 0.6s ease-in forwards;
+}
+@keyframes waxFall{
+  0%{height:0;opacity:1}
+  80%{height:35px;opacity:0.9}
+  100%{height:45px;opacity:0.5}
+}
+.wax-drip::after{
+  content:'';position:absolute;bottom:-6px;left:-4px;
+  width:16px;height:10px;border-radius:50%;
+  background:rgba(212,180,120,0.6);
+}
+/* 金色火漆印章（信封中央） */
+.wax-seal-gold{
+  position:absolute;z-index:6;pointer-events:none;
+  top:50%;left:50%;
+  width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%, #f0d880 0%, #d4b478 40%, #a08040 80%, #6b5020 100%);
+  box-shadow:0 4px 18px rgba(0,0,0,0.5), 0 0 20px rgba(212,180,120,0.5), inset 0 2px 4px rgba(255,255,240,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:rgba(80,50,10,0.8);font-weight:bold;
+  opacity:0;transform:translate(-50%,-50%) scale(2.5) rotate(-40deg);
+  animation:sealGoldStamp 1.2s ease-out forwards;
+}
+@keyframes sealGoldStamp{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(2.5) rotate(-40deg)}
+  40%{opacity:1;transform:translate(-50%,-50%) scale(0.85) rotate(-10deg)}
+  55%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(-6deg)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(0.95) rotate(-4deg)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-5deg)}
+}
+
+/* ========== PAGE6 吹烛页 ========== */
+.candle-scene{
+  position:relative;width:200px;height:280px;margin:20px auto;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;
+}
+.candle-17{
+  font-size:120px;font-weight:bold;font-family:'Georgia','Times New Roman',serif;
+  background:linear-gradient(180deg, #f5f0e8 0%, #e8dcc8 40%, #c9a870 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,0.4)) drop-shadow(0 0 20px rgba(212,180,120,0.3));
+  position:relative;z-index:2;line-height:1;
+  text-shadow:none;user-select:none;-webkit-user-select:none;
+}
+.candle-wick{
+  width:2px;height:18px;background:#333;z-index:3;margin-top:-4px;margin-bottom:-2px;
+}
+.candle-flame{
+  width:26px;height:40px;z-index:4;cursor:pointer;
+  margin-bottom:-10px;
+}
+.flame-inner{
+  display:block;width:100%;height:100%;
+  background:radial-gradient(ellipse at 50% 60%, #fff 0%, #ffe08a 20%, #f0a030 50%, #d47820 80%, transparent 100%);
+  border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation:flicker 0.15s ease-in-out infinite alternate;
+  box-shadow:0 0 25px rgba(255,180,40,0.7), 0 0 60px rgba(255,150,20,0.3);
+}
+@keyframes flicker{
+  0%{transform:scaleX(1) scaleY(1) rotate(-2deg);opacity:0.95}
+  25%{transform:scaleX(1.1) scaleY(0.95) rotate(1deg);opacity:1}
+  50%{transform:scaleX(0.9) scaleY(1.05) rotate(-1deg);opacity:0.9}
+  75%{transform:scaleX(1.05) scaleY(0.98) rotate(2deg);opacity:0.95}
+  100%{transform:scaleX(1) scaleY(1.02) rotate(-1deg);opacity:0.92}
+}
+.flame-inner.blowing{animation:blowOut 1s ease forwards}
+@keyframes blowOut{
+  0%{transform:scaleX(1) scaleY(1);opacity:1}
+  30%{transform:scaleX(1.5) scaleY(0.3) translateX(-8px);opacity:0.7}
+  80%{transform:scaleX(1.8) scaleY(0.05);opacity:0.1}
+  100%{transform:scaleX(0) scaleY(0);opacity:0}
+}
+.candle-smoke{
+  position:absolute;top:20px;left:50%;transform:translateX(-50%);
+  width:6px;height:0;background:rgba(200,200,200,0.5);border-radius:3px;
+  z-index:5;display:none;
+}
+.candle-smoke.rising{display:block;animation:smokeRise 3s ease-out forwards}
+@keyframes smokeRise{
+  0%{height:0;opacity:0.6;transform:translateX(-50%) translateY(0)}
+  100%{height:80px;opacity:0;transform:translateX(-50%) translateY(-80px)}
+}
+.candle-glow{display:none}
+.page.warm-transition{animation:warmShift 2s ease forwards}
+@keyframes warmShift{
+  0%{filter:brightness(1) saturate(1)}
+  100%{filter:brightness(1.3) saturate(1.2) sepia(0.15)}
+}
+.blow-complete{display:none;width:100%;text-align:center;font-size:13px;color:var(--text-handwrite);line-height:1.7}
+.blow-complete.show{display:block}
+
+/* ========== PAGE7 终章 ========== */
+.verdict-block{
+  width:100%;background:rgba(44,40,35,0.5);border:1px solid rgba(212,180,120,0.3);
+  border-radius:10px;padding:20px 16px;margin-bottom:16px;
+  font-size:14px;color:var(--text-handwrite);line-height:2;
+  opacity:0;filter:blur(12px);transform:scale(0.96);
+}
+.verdict-block.dissolve-in{animation:dissolveIn 2s ease forwards}
+.verdict-block .verdict-title{
+  font-size:16px;color:var(--gold);text-align:center;margin-bottom:12px;
+  letter-spacing:2px;font-weight:bold;
+}
+.judgment-block{
+  width:100%;background:rgba(44,40,35,0.5);border:1px solid rgba(212,180,120,0.3);
+  border-radius:10px;padding:20px 16px;margin-bottom:16px;
+  font-size:13px;color:var(--text-handwrite);line-height:1.9;
+  opacity:0;filter:blur(12px);transform:scale(0.96);
+}
+.judgment-block.dissolve-in{animation:dissolveIn 2s ease forwards}
+.judgment-block .judgment-title{
+  font-size:15px;color:var(--gold);text-align:center;margin-bottom:10px;
+  letter-spacing:2px;font-weight:bold;
+}
+@keyframes dissolveIn{
+  0%{opacity:0;filter:blur(12px);transform:scale(0.96)}
+  60%{opacity:0.8;filter:blur(2px);transform:scale(0.99)}
+  100%{opacity:1;filter:blur(0);transform:scale(1)}
+}
+.final-signature{
+  text-align:center;font-size:14px;color:var(--text-main);line-height:2.2;
+  margin:30px 0 60px;letter-spacing:1px;
+}
+.final-signature .highlight{color:var(--gold);font-size:18px;font-weight:bold}
+
+/* ========== 响应式 ========== */
+@media(max-width:380px){
+  .page{padding:14px 10px 90px}
+  .page-title{font-size:19px}
+  .silhouette-grid{grid-template-columns:repeat(2,1fr)}
+  .storage-container{grid-template-columns:repeat(3,1fr)}
+  .dossier-panel{width:100px;font-size:9px;right:2px}
+  .audio-btn{right:40px}
+}
+@media(min-width:768px){
+  .page{max-width:520px}
+  .silhouette-grid{grid-template-columns:repeat(3,1fr);gap:14px}
+  .storage-container{grid-template-columns:repeat(4,1fr);gap:14px}
+}
+
+/* 隐藏音频元素 */
+.hidden-audio{display:none}
+</style>
+</head>
+<body>
+
+<!-- ========== 音频元素 ========== -->
+<!-- 全局 -->
+<audio id="snd-switch" preload="auto"></audio>
+<audio id="snd-paper" preload="auto"></audio>
+<audio id="snd-typewriter" preload="auto" loop></audio>
+<audio id="snd-error" preload="auto"></audio>
+<!-- Page0 -->
+<audio id="snd-seal" preload="auto"></audio>
+<audio id="snd-tear" preload="auto"></audio>
+<!-- Page1 -->
+<audio id="snd-lock" preload="auto"></audio>
+<!-- Page2 -->
+<audio id="snd-answer" preload="auto"></audio>
+<!-- Page3 -->
+<audio id="snd-snap" preload="auto"></audio>
+<audio id="snd-burn" preload="auto"></audio>
+<audio id="snd-gold" preload="auto" loop></audio>
+<!-- Page4 -->
+<audio id="snd-ding" preload="auto"></audio>
+<!-- Page5 -->
+<audio id="snd-wax" preload="auto"></audio>
+<audio id="snd-fold" preload="auto"></audio>
+<!-- Page6 -->
+<audio id="snd-wind" preload="auto"></audio>
+<audio id="snd-fire" preload="auto" loop></audio>
+<!-- 背景音乐 -->
+<audio id="snd-bgm-invest" src="推理bgm.mp3" preload="auto" loop autoplay></audio>
+<audio id="snd-bgm-talk" src="《Shall we talk》.mp3" preload="auto"></audio>
+<audio id="snd-bgm-final" src="《富士山下》.mp3" preload="auto" loop></audio>
+
+<!-- ========== 全局返回按钮 ========== -->
+<button class="back-btn" id="backBtn" title="返回上一页" onclick="goBack()">←</button>
+
+<!-- ========== 全局音频按钮 ========== -->
+<button class="audio-btn" id="audioBtn" title="音效开关" onclick="toggleAudio()">🔊</button>
+
+<!-- ========== 全局侧边卷宗栏 ========== -->
+<div class="dossier-panel" id="dossierPanel" onclick="this.classList.toggle('collapsed')">
+  <div class="title">卷宗档案</div>
+  <div class="dossier-body">
+    卷宗名称：LYG生辰专项勘验案卷<br>
+    卷宗编号：SC-0731<br>
+    涉案当事人：LYG<br>
+    代号：零七三一<br>
+    立案日期：2026.7.31
+    <div class="divider"></div>
+    <div class="foot">专属解密档案<br>仅LYG本人解锁</div>
+  </div>
+</div>
+
+<!-- ========== 弹窗系统 ========== -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-card">
+    <div class="popup-text" id="popupText"></div>
+    <div class="popup-close" onclick="closePopup()">手动关闭 ✕</div>
+  </div>
+</div>
+
+<!-- ========== 火漆印章动画层(Page2) ========== -->
+<div class="seal-overlay" id="sealOverlay">
+  <div class="seal-stamp">⚜ 回忆核验满分 ⚜</div>
+</div>
+
+<!-- ########## PAGE0 楔子·密钥登录页 ########## -->
+<div class="page active" id="page0">
+  <div class="page0-title">生辰密案</div>
+  <div class="page0-subtitle">LYG生辰专项勘验案卷 SC-0731</div>
+  <div class="sys-broadcast">
+    【系统播报】档案室铁门已开启，请于下方输入勘验对象身份信息以解锁档案夹层。<br>
+    <span style="color:#666">◆ 仅限零七三一勘验对象本人解锁 ◆</span>
+  </div>
+  <div class="login-form" id="loginForm">
+    <input type="text" id="nameInput" placeholder="请输入勘验对象姓名" maxlength="20" autocomplete="off">
+    <div class="birthday-label">选择出生年月日</div>
+    <div class="birthday-row">
+      <select id="yearSelect"><option value="">年份</option></select>
+      <select id="monthSelect"><option value="">月份</option></select>
+      <select id="daySelect"><option value="">日期</option></select>
+    </div>
+    <button class="submit-btn" onclick="handleLogin()">解锁档案夹层</button>
+    <div class="error-msg" id="loginError"></div>
+  </div>
+  <button class="nav-btn" id="nav0" disabled>进入人像比对室｜第一章</button>
+</div>
+
+<!-- ########## PAGE1 第一章·人海剪影 ########## -->
+<div class="page" id="page1">
+  <div class="page-title">第一章·人海剪影</div>
+  <div class="page-subtitle">人像核验比对</div>
+  <div class="hint-box">
+    【探案提示】根据以下三条交叉线索，从众生剪影中筛选出零七三一勘验对象的正确人像。仅有一次有效匹配机会，请谨慎甄别。
+  </div>
+  <div class="clue-cards">
+    <div class="clue-card"><span class="clue-num">Ⅰ</span>身形眉眼特征：熟悉的身形轮廓，目光温和坚定</div>
+    <div class="clue-card"><span class="clue-num">Ⅱ</span>行事习惯画像：吃饭睡觉打游戏</div>
+    <div class="clue-card"><span class="clue-num">Ⅲ</span>专属笔录记录：腾讯忠实用户 东方树叶品鉴师 华籍华人......</div>
+  </div>
+  <div style="position:relative;width:100%">
+    <div class="silhouette-grid" id="silhouetteGrid"></div>
+  </div>
+  <div class="silhouette-hint" id="silhouetteHint"></div>
+  <div class="match-result" id="matchResult"></div>
+  <button class="nav-btn" id="nav1" disabled>调取人证笔录｜第二章</button>
+</div>
+
+<!-- ########## PAGE2 第二章·人证调取 ########## -->
+<div class="page" id="page2">
+  <div class="page-title">第二章·人证调取</div>
+  <div class="page-subtitle">相处细节回忆核验测评</div>
+  <div class="hint-box">
+    仅凭人像无法完成完整卷宗归档，现调取相识以来全部相处细节问答，五道回忆考题全部答对，方可判定你完全熟悉彼此过往，具备继续进行的资格。所有题目均取自真实日常，无虚构内容。
+  </div>
+  <div class="quiz-progress" id="quizProgress">当前答对 0/5</div>
+  <div class="quiz-list" id="quizList"></div>
+  <div class="match-result" id="quizBroadcast" style="margin-top:12px"></div>
+  <button class="nav-btn" id="nav2" disabled>前往现场清缴负面羁绊｜第三章</button>
+</div>
+
+<!-- ########## PAGE3 第三章·现场搜查 ########## -->
+<div class="page" id="page3">
+  <div class="page-title">第三章·现场搜查</div>
+  <div class="page-subtitle">清缴负面羁绊</div>
+  <div class="hint-box">
+    【搜查指令】勘验对象过往记录中发现多份负累羁绊物证。将左侧全部负面记录卡片拖拽至右侧档案销毁袋中焚毁封存，方可通过本章。
+  </div>
+  <div class="drag-area" id="dragArea">
+    <div class="drag-source" id="dragSource"></div>
+    <div class="drag-target" id="dragTarget">
+      <div class="bag-icon">🔥</div>
+      <div class="bag-label">档案销毁袋</div>
+    </div>
+  </div>
+  <div class="drag-progress" id="dragProgress">仍有 8 份负累待清理</div>
+  <div class="destroy-complete" id="destroyComplete"></div>
+  <button class="nav-btn" id="nav3" disabled>开启馈赠储藏室｜第四章</button>
+</div>
+
+<!-- ########## PAGE4 第四章·储藏室启封 ########## -->
+<div class="page" id="page4">
+  <div class="page-title">第四章·储藏室启封</div>
+  <div class="page-subtitle">提取好运胶囊</div>
+  <div class="hint-box">
+    【启封指令】储物柜内存放7枚专属生辰好运胶囊，依次点击取出并收纳至右下角档案袋中，全部收纳完成方可密封归档。
+  </div>
+  <div class="storage-container" id="storageContainer"></div>
+  <div class="archive-bag" id="archiveBag">
+    <span style="color:#666;font-size:13px">📁 档案袋（空）</span>
+  </div>
+  <div class="collect-progress" id="collectProgress">已收纳 0/7</div>
+  <div class="collect-complete" id="collectComplete"></div>
+  <button class="nav-btn" id="nav4" disabled>私密笔录室存档心愿｜第五章</button>
+</div>
+
+<!-- ########## PAGE5 第五章·私密笔录室 ########## -->
+<div class="page" id="page5">
+  <div class="page-title">第五章·私密笔录室</div>
+  <div class="page-subtitle">心愿手写存档</div>
+  <div class="hint-box">
+    【笔录须知】请在此写下属于你的新一岁心愿。此笔录将作为卷宗附件永久密封归档，仅限勘验对象本人启封查阅。
+  </div>
+  <div class="wish-paper" id="wishPaper">
+    <textarea id="wishTextarea" placeholder="在此写下你的新一岁心愿……" maxlength="500"></textarea>
+  </div>
+  <button class="wish-submit-btn" id="wishSubmitBtn" onclick="handleWishSubmit()">火漆密封归档</button>
+  <div class="wish-feedback" id="wishFeedback"></div>
+  <div class="match-result" id="wishBroadcast"></div>
+  <button class="nav-btn" id="nav5" disabled>烛火焚毁旧卷宗｜第六章</button>
+</div>
+
+<!-- ########## PAGE6 第六章·证物焚毁室 ########## -->
+<div class="page" id="page6">
+  <div class="page-title">第六章·证物焚毁室</div>
+  <div class="page-subtitle">吹烛仪式</div>
+  <div class="hint-box">
+    【仪式指令】点击烛火将其吹熄，焚毁记载旧岁琐碎遗憾的原始卷宗，迎接崭新年度空白档案。
+  </div>
+  <div class="candle-scene">
+    <div class="candle-smoke" id="candleSmoke"></div>
+    <div class="candle-flame" id="candleFlame" onclick="blowCandle()">
+      <div class="flame-inner" id="flameInner"></div>
+    </div>
+    <div class="candle-wick"></div>
+    <div class="candle-17">17</div>
+  </div>
+  <div class="blow-complete" id="blowComplete"></div>
+  <button class="nav-btn" id="nav6" disabled>进入终审庭·最终结案</button>
+</div>
+
+<!-- ########## PAGE7 终章·终审庭 ########## -->
+<div class="page" id="page7">
+  <div class="page-title" style="font-size:26px">终章·终审庭</div>
+  <div class="page-subtitle">结案告白</div>
+  <div class="verdict-block" id="verdictBlock">
+    <div class="verdict-title">【法庭公示】</div>
+    《生辰密案：LYG生辰专项勘验案卷 SC-0731》 全流程搜查、取证、笔录工作全部办结，当庭宣读三项勘验指控：<br><br>
+    零七三一勘验对象独占本次生辰全部运势、祝福、礼品配额；<br>
+    本次所有生辰礼遇物资全部定向单独封存，无对外分流名额；<br>
+    整套专属勘验解密档案，仅对该零七三一勘验对象一人开放阅览。<br><br>
+    本次勘验仅为生辰趣味建档流程，所谓"独占封存礼遇"为记录人主动筹备、自愿单独留存，不存在强制占用、私自掠夺行为，全部勘验指控依据不成立，当庭作废撤销。
+  </div>
+  <div class="judgment-block" id="judgmentBlock">
+    <div class="judgment-title">【终审判决书】</div>
+    终审判决条文<br><br>
+    本案全部勘验指控当庭撤销，整套勘验笔录仅作为生日纪念永久归档留存；<br>
+    档案官方定性：零七三一勘验对象为本次生辰礼遇唯一指定接收人；<br>
+    往年劳碌、焦虑、失意相关记录随旧卷宗一并销毁，不再留存；<br><br>
+    新一岁长效执行条例：<br>
+    ① 不必事事独自硬扛，身心疲惫时大可放缓脚步；<br>
+    ② 个人期许与规划全部存档，不必急于求成，慢慢奔赴即可。
+  </div>
+  <div class="final-signature">
+    本次专项勘验案卷正式归档结案。<br>
+    生辰万事顺遂，岁岁无忧。<br>
+    祝我最最最亲爱的<br>
+    <span class="highlight">罗一淦</span><br>
+    十七岁生日快乐！
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   全局配置变量区（可自由修改）
+   ================================================================ */
+// ---- 音频资源路径（可自由替换）----
+const AUDIO_PATH = '';
+const AUDIO = {
+  'switch':      '轻脆开关咔哒声.mp3',
+  'paper':       '../弹窗.mp3',
+  'typewriter':  '键盘打字.mp3',
+  'error':       '报错嗡鸣.mp3',
+  'seal':        '火漆封印熔蜡盖章重音.mp3',
+  'tear':        '纸张撕裂.mp3',
+  'lock':        '短促金属锁定咔哒声.mp3',
+  'answer':      '回答正确提示音.mp3',
+  'wax':         '封蜡滴落.mp3',
+  'snap':        '轻微纸张回弹弹动声.mp3',
+  'burn':        '销毁燃烧轻噼啪.mp3',
+  'gold':        '柔和金光嗡鸣氛围音.mp3',
+  'ding':        '金属小颗粒弹跳清脆叮咚声.mp3',
+  'fold':        '纸张折叠收纳.mp3',
+  'wind':        '吹灭蜡烛风声.mp3',
+  'fire':        '火焰燃烧.mp3',
+  'bgm-invest':  '推理bgm.mp3',
+  'bgm-talk':    '《Shall we talk》.mp3',
+  'bgm-final':   '《富士山下》.mp3'
+};
+
+// ---- 身份核验 ----
+const CORRECT_NAME = '罗一淦';
+const TARGET_YEAR = '2009';
+const TARGET_MONTH = '07';
+const TARGET_DAY = '31';
+
+// ---- 剪影图片（使用目录中现有图片，可替换为自定义图片路径）----
+const SILHOUETTE_IMAGES = [
+  '乔治.webp',
+  '奶龙.jpg',
+  '懒羊羊.jpg',
+  '男友照片.jpg',  // 正确人像（索引3）
+  '熊二.webp',
+  '我的照片.jpg'
+];
+const CORRECT_SILHOUETTE_INDEX = 3;
+
+// ---- 回忆碎片弹窗文案 ----
+const MEMORY_POPUPS = [
+  '', // page0不使用
+  '之前你给我准备礼物时，我说我给你准备生日礼物时不想输，你说我们会谈到那一天吗。没想到吧，2026年7月31日，我并没有缺席哦！',
+  '"你的双眼让我陶醉片刻"\n2.14至今，不止片刻',
+  '生命中与你有关的时刻，在慢慢变长，也在缓缓增厚。',
+  '你总是喜欢独自扛下很多压力，新的一岁，希望生活能多予你几分平静安稳。',
+  '第一次给男朋友准备生日礼物确实有点杀死脑细胞，我不管了，你就照单全收吧！',
+  '永远的承诺太过渺茫，但我希望可以多陪你实现几个愿望。',
+  '从二月十四初遇，到今日生辰，这层层解谜的卷宗，是我赠予你的专属生辰礼物。'
+];
+
+// ---- 题库 ----
+const QUIZ_DATA = [
+  {
+    question: '我们拍的第一张照片是什么姿势',
+    options: ['爱心', '小猫', '比耶', '以上均不对'],
+    correct: 0
+  },
+  {
+    question: '在我们看的所有电影中，你说你最喜欢的是',
+    options: ['《镖人》', '《给阿嬷的情书》', '《消失的人》', '《星河入梦》'],
+    correct: 1
+  },
+  {
+    question: '2026.05.02你送我的第一束花是',
+    options: ['满天星', '向日葵', '碎冰蓝玫瑰', '茉莉花'],
+    correct: 2
+  },
+  {
+    question: '100天纪念日时你送我的礼物是',
+    options: ['定制手链', '玩偶花束', '定制相片', '手折星星'],
+    correct: 2
+  },
+  {
+    question: '我第一次送你的礼物是',
+    options: ['小皮筋', '拼豆', '笔记本', '手写信'],
+    correct: 0
+  }
+];
+
+// ---- 销毁卡片后弹出小窗文案 ----
+const DESTROY_POPUPS = [
+  '每个时期都有每个时期的烦恼，长大不是一件轻而易举的事情，面对复杂的周遭，希望我们自己保持简单吧！',
+  '实话实说，异地恋也确实有点不容易哦，但每一份感情又有各自要面临的考验，祝我们关关难过关关过吧！',
+  '其实呢一开始知道的时候呢会有担心吧，但自己选的男朋友跪着也要走下去！',
+  '他人的幸福与我们无关呀，我只希望你健健康康，不被病痛烦扰！',
+  '勇敢地表达自己的想法与感受，人与人之间的相处需要一定的边界感！',
+  '家家有本难念的经吧，希望我们都可以学会对爱的人好好说话！',
+  '他人的赞扬或诋毁都参杂着各色的立场，最重要的是你是如何看待你自己的呀！',
+  '很多事情都是一阵子的，当你再次回望，或许也会感叹一句不过如此！'
+];
+
+// ---- 负面羁绊卡片文本 ----
+const NEGATIVE_CARDS = [
+  '3.14 你在日记中写到：高中真的好累呀！长大很难受……会有很多束缚，复杂的人际，繁重的学业……',
+  '3.18 你在日记中问我觉得异地恋怎么样，你说你终于理解评论区那些异地恋的痛苦了……',
+  '4.21 你在日记中说自己在一个班主任不怎么管仪容仪表的班级里能把头发整成这样也是个神人，你问我发型毁了会不会嫌弃你……',
+  '5.6 你在日记里吐槽感冒了很难受，一直在咳嗽，也没有胃口，还要看其他同学撒狗粮……',
+  '5.7 你在日记里非常气愤，因为有个同学没有经过你的同意拿了你的东西，你感到很烦……',
+  '6.27 你说你跟爸爸妈妈都闹矛盾了，然后没有生活救济了……',
+  '7.2 你在深夜跟我说你被前任议论……',
+  '7.6 你在学校偷偷带手机被发现，这件事你不愿意和我说……'
+];
+
+// ---- 胶囊祝福文案 ----
+const CAPSULE_BLESSINGS = [
+  '陈奕迅CD：私藏Eason金曲库',
+  'CLL亲爱手写信：纯手工制作，绝版限定',
+  '蜘蛛侠双环吊坠：穿搭好物+1',
+  '搞怪发卡：这才是符合你形象的style',
+  '玩坏这本书：上学无聊时……',
+  '一个小猪抱枕：其实是因为我属猪嘻嘻',
+  '便携小风扇：我可做不到心静自然凉'
+];
+
+// ---- 页面播报文案 ----
+const BROADCASTS = {
+  page1: '人像三重线索交叉比对完毕，身形眉眼、行事习惯、专属笔录全部吻合。零七三一勘验对象身份核验通过，全取证通道开放。',
+  page2: '全维度相处回忆核验结束，综合勘验评级破格最优。\n卷宗批注：你牢牢记住我们之间的细碎日常，完全具备继续勘验的资格。现场检测到附着于勘验对象的多重负累羁绊，即刻开展清剿作业。',
+  page3: '所有负累杂物彻底销毁封存，旧岁困顿、劳碌、烦忧相关记录全数清零。移步专属储藏室，提取此前单独截留的全套生辰馈赠物证。',
+  page4: '全套生辰馈赠物证收纳归档，所有专属好运完整交付，永久归你持有。',
+  page5: '勘验对象自述笔录密封归档，本次勘验全部线索、人证、物证、口供收集完毕。前往证物焚毁室，销毁记载旧岁琐碎遗憾的原始卷宗。',
+  page6: '旧岁涉案卷宗完整焚毁封存，崭新年度空白档案已激活。即刻前往终审庭，本次生辰普查全部判定结果当庭公示。'
+};
+
+/* ================================================================
+   全局状态管理
+   ================================================================ */
+const STATE = {
+  currentPage: 0,
+  audioMuted: false,
+  pagesUnlocked: new Array(8).fill(false),
+  page0Validated: false,
+  page1Correct: false,
+  page2AllCorrect: false,
+  page3Cleared: false,
+  page4Collected: false,
+  page5Submitted: false,
+  page6Blown: false,
+  quizCorrectCount: 0,
+  quizLocked: new Array(5).fill(false),
+  destroyedCount: 0,
+  collectedCount: 0
+};
+STATE.pagesUnlocked[0] = true; // page0初始可见
+
+/* ================================================================
+   工具函数
+   ================================================================ */
+function $(id){return document.getElementById(id)}
+
+// 返回上一页
+function goBack(){
+  const prev = STATE.currentPage - 1;
+  if(prev < 0) return;
+  goToPage(STATE.currentPage, prev);
+}
+
+// 页面切换
+function goToPage(from, to){
+  if(!STATE.pagesUnlocked[to]) return;
+  STATE.currentPage = to;
+  const oldPage = $('page'+from);
+  const newPage = $('page'+to);
+
+  // 返回按钮：第2页起显示
+  if(to >= 2){
+    $('backBtn').classList.add('show');
+  }else{
+    $('backBtn').classList.remove('show');
+  }
+
+  // 淡出旧页面
+  if(oldPage){
+    oldPage.style.opacity = '0';
+    oldPage.style.transition = 'opacity 0.3s ease';
+  }
+
+  setTimeout(()=>{
+    document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.opacity='';p.style.transition=''});
+    newPage.classList.add('active');
+    newPage.style.opacity = '0';
+    newPage.style.transition = 'opacity 0.3s ease';
+    requestAnimationFrame(()=>{
+      newPage.style.opacity = '1';
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+
+    // BGM管理
+    playFireOff();
+    if(to===7){
+      // Page6→Page7：富士山下延续，不中断不重启
+      stopBgmInvest();
+      setTimeout(()=>{
+        const vb = $('verdictBlock');
+        const jb = $('judgmentBlock');
+        if(vb) vb.classList.add('dissolve-in');
+        if(jb) setTimeout(()=>jb.classList.add('dissolve-in'), 1000);
+      }, 400);
+    }else{
+      stopBgmInvest(); stopBgmFinal();
+      if(to<6) playBgmInvest();
+      else if(to===6) playFireOn();
+    }
+  }, 300);
+}
+
+// 解锁页面
+function unlockPage(idx){
+  STATE.pagesUnlocked[idx + 1] = true;
+  const btn = $('nav'+idx);
+  if(btn){btn.classList.add('unlocked');btn.disabled=false}
+}
+
+// 打字机动画
+function typewriterAnimate(container){
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+  const textNodes = [];
+  while(walker.nextNode()) textNodes.push(walker.currentNode);
+  const skipTags = ['SCRIPT','STYLE','INPUT','SELECT','BUTTON','TEXTAREA','OPTION'];
+  textNodes.forEach(node=>{
+    if(node.parentElement.classList.contains('typewriter-done')) return;
+    if(skipTags.includes(node.parentElement.tagName)) return;
+    const text = node.textContent;
+    if(!text.trim()) return;
+    node.textContent = '';
+    node.parentElement.classList.add('typewriter-done');
+    const span = document.createElement('span');
+    span.className = 'typewriter';
+    node.parentElement.replaceChild(span, node);
+    playTypeOn();
+    let i = 0;
+    const timer = setInterval(()=>{
+      if(i>=text.length){clearInterval(timer);playTypeOff();return}
+      const charSpan = document.createElement('span');
+      charSpan.className = 'char';
+      charSpan.textContent = text[i];
+      span.appendChild(charSpan);
+      i++;
+    }, 80);
+  });
+}
+
+// 弹窗
+let popupTimer = null;
+function showPopup(text, autoClose=false){
+  clearTimeout(popupTimer);
+  playPaper();
+  $('popupText').innerText = text;
+  $('popupOverlay').classList.add('show');
+  $('popupOverlay').querySelector('.popup-text').style.animation = 'none';
+  $('popupOverlay').querySelector('.popup-text').offsetHeight;
+  $('popupOverlay').querySelector('.popup-text').style.animation = 'fadeIn 0.5s ease forwards';
+  if(autoClose) popupTimer = setTimeout(closePopup, 3000);
+}
+function closePopup(){
+  clearTimeout(popupTimer);
+  if(window._twTimer){clearInterval(window._twTimer);window._twTimer=null;playTypeOff()}
+  $('popupOverlay').classList.remove('show');
+  playPaper();
+}
+
+// 打字机弹窗
+function showTypewriterPopup(text){
+  playPaper();
+  playTypeOn();
+  $('popupText').textContent = '';
+  $('popupOverlay').classList.add('show');
+  let i = 0;
+  if(window._twTimer) clearInterval(window._twTimer);
+  window._twTimer = setInterval(()=>{
+    if(i >= text.length){clearInterval(window._twTimer);window._twTimer=null;playTypeOff();return}
+    $('popupText').textContent += text[i];
+    i++;
+  }, 80);
+}
+
+// ========== 音频管理器 ==========
+function _sndId(id){return $('snd-'+id)}
+function _snd(id, vol=1, loop=false){
+  if(STATE.audioMuted) return;
+  const el = _sndId(id);
+  if(!el){return}
+  try{
+    const path = AUDIO[id];
+    if(path && !el.src.endsWith(path)) el.src = path;
+    el.volume = Math.min(1, Math.max(0, vol));
+    el.loop = loop;
+    el.currentTime = 0;
+    el.play().catch(()=>{});
+  }catch(e){}
+}
+function _sndStop(id){
+  const el = _sndId(id);
+  if(!el) return;
+  try{el.pause();el.currentTime=0}catch(e){}
+}
+// 全局快捷
+function playSwitch(){_snd('switch',0.5)}
+function playPaper(){_snd('paper',0.5)}
+function playTypeOn(){_snd('typewriter',0.25,true)}
+function playTypeOff(){_sndStop('typewriter')}
+function playError(){_snd('error',0.7)}
+function playSeal(){_snd('seal',1)}
+function playTear(){_snd('tear',1)}
+function playLock(){_snd('lock',0.7)}
+function playAnswer(){_snd('answer',0.7)}
+function playSnap(){_snd('snap',0.5)}
+function playBurn(){_snd('burn',0.8)}
+function playGoldOn(){_snd('gold',0.3,true)}
+function playGoldOff(){_sndStop('gold')}
+function playDing(){_snd('ding',0.8)}
+function playWax(){_snd('wax',0.6)}
+function playFold(){_snd('fold',0.6)}
+function playWind(){_snd('wind',0.9)}
+function playFireOn(){_snd('fire',0.2,true)}
+function playFireOff(){_sndStop('fire')}
+// BGM
+function playBgmInvest(){_snd('bgm-invest',0.35,true)}
+function stopBgmInvest(){_sndStop('bgm-invest')}
+function playBgmTalk(){_snd('bgm-talk',0.55)}
+function playBgmFinal(){_snd('bgm-final',0.5,true)}
+function stopBgmFinal(){_sndStop('bgm-final')}
+
+function toggleAudio(){
+  STATE.audioMuted = !STATE.audioMuted;
+  const btn = $('audioBtn');
+  if(STATE.audioMuted){
+    btn.classList.add('muted');
+    btn.textContent = '🔇';
+    document.querySelectorAll('audio').forEach(a=>{try{a.pause()}catch(e){}});
+  }else{
+    btn.classList.remove('muted');
+    btn.textContent = '🔊';
+    playSwitch();
+    // 恢复当前页BGM
+    if(STATE.currentPage<6) playBgmInvest();
+    else if(STATE.currentPage===6) playBgmTalk();
+    else if(STATE.currentPage===7) playBgmFinal();
+  }
+}
+
+/* ================================================================
+   PAGE0 初始化
+   ================================================================ */
+function initPage0(){
+  // 填充年份(1960-2020)
+  const ys = $('yearSelect');
+  for(let y=2020;y>=1960;y--){
+    const o = document.createElement('option');
+    o.value = y; o.textContent = y + '年';
+    ys.appendChild(o);
+  }
+  // 填充月份
+  const ms = $('monthSelect');
+  for(let m=1;m<=12;m++){
+    const o = document.createElement('option');
+    o.value = String(m).padStart(2,'0');
+    o.textContent = m+'月';
+    ms.appendChild(o);
+  }
+  // 日期联动
+  $('yearSelect').addEventListener('change', updateDays);
+  $('monthSelect').addEventListener('change', updateDays);
+  updateDays();
+}
+function updateDays(){
+  const ds = $('daySelect');
+  ds.innerHTML = '<option value="">日期</option>';
+  const y = parseInt($('yearSelect').value) || 2000;
+  const m = parseInt($('monthSelect').value) || 1;
+  const days = new Date(y, m, 0).getDate();
+  for(let d=1;d<=days;d++){
+    const o = document.createElement('option');
+    o.value = String(d).padStart(2,'0');
+    o.textContent = d+'日';
+    ds.appendChild(o);
+  }
+}
+
+function handleLogin(){
+  if(STATE.page0Validated) return;
+  const name = $('nameInput').value.trim();
+  const year = $('yearSelect').value;
+  const month = $('monthSelect').value;
+  const day = $('daySelect').value;
+  const form = $('loginForm');
+  const err = $('loginError');
+
+  // 分支A：未填完整
+  if(!name || !year || !month || !day){
+    form.classList.add('shake');
+    playError();
+    setTimeout(()=>form.classList.remove('shake'),300);
+    err.textContent = '身份信息填写不完整，请补齐姓名与出生日期';
+    return;
+  }
+  // 分支B：信息不匹配
+  if(name !== CORRECT_NAME || year !== TARGET_YEAR || month !== TARGET_MONTH || day !== TARGET_DAY){
+    form.classList.add('shake');
+    playError();
+    setTimeout(()=>form.classList.remove('shake'),300);
+    err.textContent = '身份核验失败，档案锁死，请核对姓名与生辰重新填写';
+    return;
+  }
+  // 分支C：验证通过
+  err.textContent = '';
+  playSeal();
+  STATE.page0Validated = true;
+
+  // 黑白暗场转场
+  playTear();
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:3000;background:#000;animation:darkFlash 0.5s ease forwards;pointer-events:none';
+  document.body.appendChild(overlay);
+  const style = document.createElement('style');
+  style.textContent = '@keyframes darkFlash{0%{opacity:0}40%{opacity:1;filter:brightness(0)}100%{opacity:0;filter:brightness(1)}}';
+  document.head.appendChild(style);
+  setTimeout(()=>{overlay.remove();style.remove()},500);
+
+  // 弹出回忆碎片①
+  setTimeout(()=>showPopup(MEMORY_POPUPS[1]), 400);
+
+  // 解锁跳转按钮
+  unlockPage(0);
+}
+
+// 底部跳转按钮事件绑定
+$('nav0').addEventListener('click', ()=>{
+  if(!STATE.pagesUnlocked[1]) return;
+  initPage1();
+  goToPage(0,1);
+});
+
+/* ================================================================
+   PAGE1 初始化
+   ================================================================ */
+function initPage1(){
+  if($('silhouetteGrid').children.length>0) return; // 已初始化
+  SILHOUETTE_IMAGES.forEach((src, i)=>{
+    const card = document.createElement('div');
+    card.className = 'silhouette-card';
+    card.innerHTML = `<img src="${src}" alt="剪影${i+1}" loading="lazy">`;
+    card.addEventListener('click', ()=>selectSilhouette(i, card));
+    $('silhouetteGrid').appendChild(card);
+  });
+}
+function selectSilhouette(idx, card){
+  if(STATE.page1Correct) return;
+  const hint = $('silhouetteHint');
+  if(idx !== CORRECT_SILHOUETTE_INDEX){
+    card.classList.add('wrong-shake');
+    playError();
+    setTimeout(()=>card.classList.remove('wrong-shake'),300);
+    hint.textContent = '线索不匹配，重新筛选目标剪影';
+    return;
+  }
+  // 正确
+  STATE.page1Correct = true;
+  hint.textContent = '';
+  card.classList.add('correct-pulse');
+  playLock();
+
+  // 播报文字
+  const result = $('matchResult');
+  result.textContent = '';
+  result.classList.add('show');
+  typewriterText(result, BROADCASTS.page1, ()=>{
+    // 弹窗
+    setTimeout(()=>{
+      $('matchResult').classList.remove('show');
+      showPopup(MEMORY_POPUPS[2]);
+    }, 300);
+    // 解锁
+    setTimeout(()=>unlockPage(1), 3500);
+  });
+}
+function typewriterText(el, text, callback){
+  el.textContent = '';
+  el.style.display = 'block';
+  playTypeOn();
+  let i = 0;
+  const timer = setInterval(()=>{
+    if(i>=text.length){clearInterval(timer);playTypeOff();if(callback)callback();return}
+    el.textContent += text[i];
+    i++;
+  }, 80);
+}
+
+$('nav1').addEventListener('click', ()=>{
+  if(!STATE.pagesUnlocked[2]) return;
+  initPage2();
+  goToPage(1,2);
+});
+
+/* ================================================================
+   PAGE2 初始化
+   ================================================================ */
+function initPage2(){
+  if($('quizList').children.length>0) return;
+  QUIZ_DATA.forEach((q, qi)=>{
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `
+      <div class="quiz-question">${q.question}</div>
+      <div class="quiz-options" id="quizOpts${qi}"></div>
+      <div class="quiz-feedback" id="quizFb${qi}"></div>
+    `;
+    $('quizList').appendChild(card);
+
+    const optsContainer = card.querySelector('.quiz-options');
+    q.options.forEach((opt, oi)=>{
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.textContent = opt;
+      btn.addEventListener('click', ()=>answerQuiz(qi, oi, btn, card));
+      optsContainer.appendChild(btn);
+    });
+  });
+}
+function answerQuiz(qi, oi, btn, card){
+  if(STATE.quizLocked[qi]) return;
+  const fb = $('quizFb'+qi);
+  const correct = QUIZ_DATA[qi].correct;
+
+  // 短暂锁定
+  card.querySelectorAll('.quiz-option').forEach(b=>b.classList.add('disabled'));
+  setTimeout(()=>{
+    if(!STATE.quizLocked[qi]){
+      card.querySelectorAll('.quiz-option').forEach(b=>b.classList.remove('disabled'));
+    }
+  }, 300);
+
+  if(oi !== correct){
+    btn.classList.add('wrong');
+    playError();
+    fb.textContent = '是误触了还是失忆了？？？CLL一脸震惊，难以置信！！！';
+    setTimeout(()=>{btn.classList.remove('wrong');fb.textContent=''}, 800);
+    return;
+  }
+  // 正确
+  STATE.quizLocked[qi] = true;
+  btn.classList.add('correct');
+  fb.textContent = '';
+  card.classList.add('locked');
+  card.querySelectorAll('.quiz-option').forEach(b=>b.classList.add('disabled'));
+  btn.classList.remove('disabled');
+  playAnswer();
+  STATE.quizCorrectCount++;
+  $('quizProgress').textContent = `当前答对 ${STATE.quizCorrectCount}/5`;
+
+  // 全部答对
+  if(STATE.quizCorrectCount === 5){
+    STATE.page2AllCorrect = true;
+    setTimeout(()=>{
+      // 火漆印章动画
+      $('sealOverlay').classList.add('show');
+      playSeal();
+      setTimeout(()=>$('sealOverlay').classList.remove('show'), 1200);
+      // 播报文字
+      const bc = $('quizBroadcast');
+      bc.classList.add('show');
+      setTimeout(()=>{
+        typewriterText(bc, BROADCASTS.page2, ()=>{
+          setTimeout(()=>{
+            showPopup(MEMORY_POPUPS[3]);
+            setTimeout(()=>unlockPage(2), 3500);
+          }, 500);
+        });
+      }, 600);
+    }, 400);
+  }
+}
+
+$('nav2').addEventListener('click', ()=>{
+  if(!STATE.pagesUnlocked[3]) return;
+  initPage3();
+  goToPage(2,3);
+});
+
+/* ================================================================
+   PAGE3 初始化 - 拖拽销毁
+   ================================================================ */
+function initPage3(){
+  if($('dragSource').children.length>0) return;
+  STATE.destroyedCount = 0;
+  $('dragProgress').textContent = '仍有 8 份负累待清理';
+
+  NEGATIVE_CARDS.forEach((text, i)=>{
+    const card = document.createElement('div');
+    card.className = 'drag-card';
+    card.setAttribute('data-index', i);
+    card.draggable = true;
+    card.innerHTML = `
+      <div class="drag-card-inner">
+        <div class="drag-card-front">档案${i+1}</div>
+        <div class="drag-card-back">${text}</div>
+      </div>
+    `;
+
+    // 点击翻转
+    card.addEventListener('click', (e)=>{
+      if(card.classList.contains('destroyed')) return;
+      if(card.classList.contains('dragging')) return;
+      card.classList.toggle('flipped');
+      playSeal();
+    });
+
+    // PC拖拽事件
+    card.addEventListener('dragstart', handleDragStart);
+    card.addEventListener('dragend', handleDragEnd);
+    // 移动端触摸事件
+    card.addEventListener('touchstart', handleTouchStart, {passive:false});
+    card.addEventListener('touchmove', handleTouchMove, {passive:false});
+    card.addEventListener('touchend', handleTouchEnd);
+
+    $('dragSource').appendChild(card);
+  });
+
+  // 销毁袋事件
+  const target = $('dragTarget');
+  target.addEventListener('dragover', e=>{e.preventDefault();target.classList.add('hover')});
+  target.addEventListener('dragleave', ()=>target.classList.remove('hover'));
+  target.addEventListener('drop', handleDrop);
+}
+
+let dragCard = null, dragClone = null, touchStartX, touchStartY, touchDragging = false, touchStartTime;
+
+function handleDragStart(e){
+  dragCard = this;
+  this.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', this.getAttribute('data-index'));
+}
+function handleDragEnd(e){
+  this.classList.remove('dragging');
+  $('dragTarget').classList.remove('hover');
+  dragCard = null;
+}
+function handleTouchStart(e){
+  dragCard = this;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+  touchStartTime = Date.now();
+  touchDragging = false;
+}
+function handleTouchMove(e){
+  if(!dragCard) return;
+  const dx = e.touches[0].clientX - touchStartX;
+  const dy = e.touches[0].clientY - touchStartY;
+  if(!touchDragging && Math.abs(dx)+Math.abs(dy) < 10) return;
+  if(!touchDragging){
+    touchDragging = true;
+    dragCard.classList.add('dragging');
+    dragClone = dragCard.cloneNode(true);
+    dragClone.style.cssText = 'position:fixed;z-index:1000;pointer-events:none;opacity:0.85;width:'+dragCard.offsetWidth+'px;font-size:11px;padding:11px 12px;border-radius:8px;background:rgba(44,40,35,0.9);border:1px solid var(--gold);color:var(--text-handwrite)';
+    dragClone.style.left = touchStartX - dragCard.offsetWidth/2 + 'px';
+    dragClone.style.top = touchStartY - 20 + 'px';
+    document.body.appendChild(dragClone);
+  }
+  dragClone.style.left = (e.touches[0].clientX - dragCard.offsetWidth/2) + 'px';
+  dragClone.style.top = (e.touches[0].clientY - 20) + 'px';
+
+  const target = $('dragTarget');
+  const rect = target.getBoundingClientRect();
+  const cx = e.touches[0].clientX;
+  const cy = e.touches[0].clientY;
+  if(cx>=rect.left && cx<=rect.right && cy>=rect.top && cy<=rect.bottom){
+    target.classList.add('hover');
+  }else{
+    target.classList.remove('hover');
+  }
+  e.preventDefault();
+}
+function handleTouchEnd(e){
+  if(!dragCard) return;
+  dragCard.classList.remove('dragging');
+  if(dragClone){dragClone.remove();dragClone=null}
+  const target = $('dragTarget');
+  target.classList.remove('hover');
+
+  if(touchDragging){
+    const rect = target.getBoundingClientRect();
+    const cx = e.changedTouches[0].clientX;
+    const cy = e.changedTouches[0].clientY;
+    if(cx>=rect.left && cx<=rect.right && cy>=rect.top && cy<=rect.bottom){
+      destroyCard(dragCard);
+    }else{
+      // 回弹
+      playSnap();
+      dragCard.classList.add('snapback');
+      setTimeout(()=>dragCard.classList.remove('snapback'), 400);
+    }
+  }
+  dragCard = null;
+  touchDragging = false;
+}
+function handleDrop(e){
+  e.preventDefault();
+  $('dragTarget').classList.remove('hover');
+  if(dragCard) destroyCard(dragCard);
+  dragCard = null;
+}
+function destroyCard(card){
+  if(card.classList.contains('destroyed')) return;
+  card.classList.add('destroyed');
+  card.classList.add('destroying');
+  playBurn();
+  const idx = parseInt(card.getAttribute('data-index'));
+  STATE.destroyedCount++;
+  const remaining = 8 - STATE.destroyedCount;
+  $('dragProgress').textContent = remaining > 0 ? `仍有 ${remaining} 份负累待清理` : '全部负累已清理';
+  setTimeout(()=>{card.remove()}, 600);
+
+  // 弹出对应销毁小窗（打字机效果）
+  if(idx >= 0 && idx < DESTROY_POPUPS.length){
+    setTimeout(()=>{
+      showTypewriterPopup(DESTROY_POPUPS[idx]);
+    }, 350);
+  }
+
+  if(STATE.destroyedCount >= 8){
+    STATE.page3Cleared = true;
+    playGoldOn();
+    setTimeout(()=>{
+      playGoldOff();
+      $('dragTarget').style.boxShadow = '0 0 30px rgba(212,180,120,0.5)';
+      $('dragTarget').style.borderColor = 'var(--gold)';
+      const complete = $('destroyComplete');
+      complete.textContent = BROADCASTS.page3;
+      complete.classList.add('show');
+      typewriterText(complete, BROADCASTS.page3, ()=>{
+        setTimeout(()=>showPopup(MEMORY_POPUPS[4]), 400);
+        setTimeout(()=>unlockPage(3), 3500);
+      });
+    }, 800);
+  }
+}
+
+$('nav3').addEventListener('click', ()=>{
+  if(!STATE.pagesUnlocked[4]) return;
+  initPage4();
+  goToPage(3,4);
+});
+
+/* ================================================================
+   PAGE4 初始化 - 胶囊收纳
+   ================================================================ */
+function initPage4(){
+  if($('storageContainer').children.length>0) return;
+  STATE.collectedCount = 0;
+  $('collectProgress').textContent = '已收纳 0/7';
+  $('archiveBag').innerHTML = '<span style="color:#666;font-size:13px">📁 档案袋（空）</span>';
+
+  CAPSULE_BLESSINGS.forEach((bless, i)=>{
+    const cap = document.createElement('div');
+    cap.className = 'capsule';
+    cap.innerHTML = `<span class="cap-num">${i+1}</span>`;
+    cap.addEventListener('click', (e)=>collectCapsule(i, cap, e));
+    $('storageContainer').appendChild(cap);
+  });
+}
+function collectCapsule(idx, capEl, event){
+  if(capEl.classList.contains('taken')) return;
+  capEl.classList.add('taken');
+  playDing();
+
+  // 创建飞行中的胶囊克隆
+  const rect = capEl.getBoundingClientRect();
+  const bagRect = $('archiveBag').getBoundingClientRect();
+  const clone = capEl.cloneNode(true);
+  clone.style.cssText = `
+    position:fixed;z-index:1500;pointer-events:none;
+    left:${rect.left + rect.width/2 - 20}px;top:${rect.top}px;
+    width:40px;height:40px;transition:all 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+  `;
+  document.body.appendChild(clone);
+
+  // 触发滑动动画
+  requestAnimationFrame(()=>{
+    clone.style.left = (bagRect.left + bagRect.width/2 - 20) + 'px';
+    clone.style.top = (bagRect.top + bagRect.height/2 - 20) + 'px';
+    clone.style.transform = 'scale(0.5)';
+  });
+
+  // 飞行途中弹出祝福文字
+  setTimeout(()=>{
+    const bless = document.createElement('div');
+    bless.className = 'floating-bless';
+    bless.textContent = CAPSULE_BLESSINGS[idx];
+    bless.style.left = rect.left + rect.width/2 - 80 + 'px';
+    bless.style.top = rect.top + 'px';
+    document.body.appendChild(bless);
+    setTimeout(()=>bless.remove(), 2000);
+  }, 200);
+
+  // 动画结束后移除克隆
+  setTimeout(()=>clone.remove(), 850);
+
+  // 更新进度
+  STATE.collectedCount++;
+  $('collectProgress').textContent = `已收纳 ${STATE.collectedCount}/7`;
+
+  // 更新档案袋
+  const bag = $('archiveBag');
+  if(STATE.collectedCount === 1) bag.innerHTML = '';
+  const tag = document.createElement('span');
+  tag.style.cssText = 'display:inline-block;padding:4px 8px;margin:2px;background:rgba(212,180,120,0.15);border-radius:12px;font-size:10px;color:var(--gold)';
+  tag.textContent = '💊'+STATE.collectedCount;
+  bag.appendChild(tag);
+
+  // 全部完成
+  if(STATE.collectedCount >= 7){
+    STATE.page4Collected = true;
+    playSeal();
+    setTimeout(()=>{
+      bag.classList.add('sealed');
+      const complete = $('collectComplete');
+      complete.textContent = BROADCASTS.page4;
+      complete.classList.add('show');
+      typewriterText(complete, BROADCASTS.page4, ()=>{
+        setTimeout(()=>showPopup(MEMORY_POPUPS[5]), 400);
+        setTimeout(()=>unlockPage(4), 3500);
+      });
+    }, 500);
+  }
+}
+
+$('nav4').addEventListener('click', ()=>{
+  if(!STATE.pagesUnlocked[5]) return;
+  goToPage(4,5);
+});
+
+/* ================================================================
+   PAGE5 初始化 - 心愿存档
+   ================================================================ */
+function handleWishSubmit(){
+  if(STATE.page5Submitted) return;
+  const text = $('wishTextarea').value.trim();
+  const fb = $('wishFeedback');
+  if(!text){
+    playPaper();
+    fb.textContent = '请写下属于你的新一岁心愿再密封存档';
+    fb.style.color = 'var(--disable)';
+    return;
+  }
+  STATE.page5Submitted = true;
+  fb.textContent = '';
+  $('wishTextarea').disabled = true;
+  $('wishSubmitBtn').style.pointerEvents = 'none';
+  $('wishSubmitBtn').style.opacity = '0.5';
+  playSeal();
+
+  const paper = $('wishPaper');
+
+  // 步骤1: 先隐藏文字内容
+  $('wishTextarea').style.opacity = '0';
+  $('wishTextarea').style.transition = 'opacity 0.3s';
+
+  // 步骤2: 信纸折叠成信封 (t=0.4s)
+  setTimeout(()=>{
+    playFold();
+    paper.classList.add('folding');
+  }, 400);
+
+  // 步骤3: 折叠完成后，蜡油滴落 (t=1.8s)
+  setTimeout(()=>{
+    paper.classList.remove('folding');
+    paper.classList.add('envelope');
+    paper.innerHTML = ''; // 清空内部内容（保留信封外观）
+
+    const pw = paper.clientWidth;
+    for(let i=0;i<3;i++){
+      setTimeout(()=>{
+        playWax();
+        const drip = document.createElement('div');
+        drip.className = 'wax-drip';
+        drip.style.left = (pw/2 - 16 + i*16) + 'px';
+        drip.style.top = '0px';
+        paper.appendChild(drip);
+        setTimeout(()=>drip.remove(), 700);
+      }, i*250);
+    }
+  }, 1800);
+
+  // 步骤4: 金色火漆印章盖在信封中央 (t=2.8s)
+  setTimeout(()=>{
+    const seal = document.createElement('div');
+    seal.className = 'wax-seal-gold';
+    seal.innerHTML = '封';
+    paper.appendChild(seal);
+  }, 2800);
+
+  // 步骤5: 弹出提交封存播报 (t=4s)
+  setTimeout(()=>{
+    const bc = $('wishBroadcast');
+    bc.textContent = '';
+    bc.classList.add('show');
+    typewriterText(bc, BROADCASTS.page5, ()=>{
+      // 播报完成后 → 弹出回忆碎片弹窗
+      setTimeout(()=>{
+        $('wishBroadcast').classList.remove('show');
+        showPopup(MEMORY_POPUPS[6]);
+        setTimeout(()=>unlockPage(5), 3500);
+      }, 500);
+    });
+  }, 4000);
+}
+
+$('nav5').addEventListener('click', ()=>{
+  if(!STATE.pagesUnlocked[6]) return;
+  goToPage(5,6);
+});
+
+/* ================================================================
+   PAGE6 初始化 - 吹烛仪式
+   ================================================================ */
+let candleBlown = false;
+function blowCandle(){
+  if(candleBlown || STATE.page6Blown) return;
+  candleBlown = true;
+  STATE.page6Blown = true;
+
+  const flame = $('flameInner');
+  const smoke = $('candleSmoke');
+  const page = $('page6');
+
+  // BGM切换：停止推理BGM，播富士山下过渡
+  stopBgmInvest();
+  playBgmFinal();
+
+  // t=0s: 风吹音效 + 模糊
+  playWind();
+  page.style.animation = 'none';
+  page.offsetHeight;
+  page.style.animation = 'warmShift 3s ease forwards';
+
+  // t=0.3s: 火焰晃动缩小
+  setTimeout(()=>{flame.classList.add('blowing')}, 300);
+
+  // t=0.8s: 火焰熄灭，白烟上升
+  setTimeout(()=>{
+    flame.style.display = 'none';
+    smoke.classList.add('rising');
+    playFireOff();
+  }, 800);
+
+  // t=1.8s: 播报（打字机效果完成后弹出终章弹窗）
+  setTimeout(()=>{
+    const complete = $('blowComplete');
+    complete.textContent = '';
+    complete.classList.add('show');
+    typewriterText(complete, BROADCASTS.page6, ()=>{
+      // 打字完成 → 弹出终章回忆碎片弹窗
+      setTimeout(()=>{
+        showPopup(MEMORY_POPUPS[7], false);
+      }, 600);
+    });
+  }, 1800);
+
+  // t=5s 基准: 弹窗关闭 + 解锁按钮（留给用户足够时间阅读）
+  setTimeout(()=>{
+    closePopup();
+    unlockPage(6);
+  }, 6000);
+}
+
+$('nav6').addEventListener('click', ()=>{
+  if(!STATE.pagesUnlocked[7]) return;
+  goToPage(6,7);
+});
+
+/* ================================================================
+   页面首次加载初始化
+   ================================================================ */
+function init(){
+  initPage0();
+  // 预加载所有音频src
+  Object.keys(AUDIO).forEach(id=>{
+    const el = _sndId(id);
+    if(el && AUDIO[id]) el.src = AUDIO[id];
+  });
+  // 立即启动BGM
+  setTimeout(()=>playBgmInvest(), 200);
+  // 全局hover音效
+  document.addEventListener('mouseenter', e=>{
+    const t = e.target;
+    if(t.closest('.nav-btn.unlocked')||t.closest('.submit-btn')||t.closest('.wish-submit-btn')){
+      _snd('switch', 0.3);
+    }
+    if(t.closest('.drag-card')||t.closest('.silhouette-card')||t.closest('.capsule')||t.closest('.quiz-option')){
+      _snd('paper', 0.25);
+    }
+  }, true);
+  // 第一页的标题做打字机效果
+  setTimeout(()=>{
+    typewriterAnimate($('page0'));
+  }, 300);
+}
+init();
+
+// 防止意外后退/前进导致页面状态混乱
+window.addEventListener('popstate', e=>{
+  e.preventDefault();
+  history.pushState(null,'',window.location.href);
+});
+history.pushState(null,'',window.location.href);
+</script>
+</body>
+</html>
