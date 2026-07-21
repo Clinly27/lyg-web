@@ -657,9 +657,9 @@ body::before{
 <audio id="snd-wind" preload="auto"></audio>
 <audio id="snd-fire" preload="auto" loop></audio>
 <!-- 背景音乐 -->
-<audio id="snd-bgm-invest" src="reason_bgm.mp3" preload="auto" loop autoplay></audio>
-<audio id="snd-bgm-talk" src="shall_we_talk.mp3" preload="auto"></audio>
-<audio id="snd-bgm-final" src="fuji_mountain.mp3" preload="auto" loop></audio>
+<audio id="snd-bgm-invest" src="audio/reason_bgm.mp3" preload="auto" loop autoplay></audio>
+<audio id="snd-bgm-talk" src="audio/shall_we_talk.mp3" preload="auto"></audio>
+<audio id="snd-bgm-final" src="audio/fuji_mountain.mp3" preload="auto" loop></audio>
 
 <!-- ========== 全局返回按钮 ========== -->
 <button class="back-btn" id="backBtn" title="返回上一页" onclick="goBack()">←</button>
@@ -855,7 +855,7 @@ body::before{
    全局配置变量区（可自由修改）
    ================================================================ */
 // ---- 音频资源路径（可自由替换）----
-const AUDIO_PATH = '';
+const AUDIO_PATH = 'audio/';
 const AUDIO = {
   'switch':      'switch_click.mp3',
   'paper':       'popup_sound.mp3',
@@ -886,12 +886,12 @@ const TARGET_DAY = '31';
 
 // ---- 剪影图片（使用目录中现有图片，可替换为自定义图片路径）----
 const SILHOUETTE_IMAGES = [
-  'george.webp',
-  'milk_dragon.jpg',
-  'lazy_sheep.jpg',
-  'boyfriend_photo.jpg',  // 正确人像（索引3）
-  'bear_two.webp',
-  'my_photo.jpg'
+  'img/george.webp',
+  'img/milk_dragon.jpg',
+  'img/lazy_sheep.jpg',
+  'img/boyfriend_photo.jpg',  // 正确人像（索引3）
+  'img/bear_two.webp',
+  'img/my_photo.jpg'
 ];
 const CORRECT_SILHOUETTE_INDEX = 3;
 
@@ -1141,7 +1141,7 @@ function _snd(id, vol=1, loop=false){
   if(!el){return}
   try{
     const path = AUDIO[id];
-    if(path && !el.src.endsWith(path)) el.src = path;
+    if(path && !el.src.endsWith(path)) el.src = AUDIO_PATH + path;
     el.volume = Math.min(1, Math.max(0, vol));
     el.loop = loop;
     el.currentTime = 0;
@@ -1152,6 +1152,19 @@ function _sndStop(id){
   const el = _sndId(id);
   if(!el) return;
   try{el.pause();el.currentTime=0}catch(e){}
+}
+function _sndFade(id, duration=800){
+  const el = _sndId(id);
+  if(!el) return;
+  const steps = 20;
+  const interval = duration / steps;
+  const startVol = el.volume;
+  let step = 0;
+  const timer = setInterval(()=>{
+    step++;
+    el.volume = Math.max(0, startVol * (1 - step/steps));
+    if(step >= steps){clearInterval(timer);el.pause();el.currentTime=0}
+  }, interval);
 }
 // 全局快捷
 function playSwitch(){_snd('switch',0.5)}
@@ -1193,7 +1206,10 @@ function toggleAudio(){
     playSwitch();
     // 恢复当前页BGM
     if(STATE.currentPage<6) playBgmInvest();
-    else if(STATE.currentPage===6) playBgmTalk();
+    else if(STATE.currentPage===6){
+      if(STATE.page6Blown){playBgmFinal()}
+      else{playFireOn()}
+    }
     else if(STATE.currentPage===7) playBgmFinal();
   }
 }
@@ -1796,11 +1812,12 @@ function blowCandle(){
   // t=0.3s: 火焰晃动缩小
   setTimeout(()=>{flame.classList.add('blowing')}, 300);
 
+  // t=0s: 烛火燃烧音量渐弱（模拟风吹火焰逐渐熄灭）
+  _sndFade('fire', 600);
   // t=0.8s: 火焰熄灭，白烟上升
   setTimeout(()=>{
     flame.style.display = 'none';
     smoke.classList.add('rising');
-    playFireOff();
   }, 800);
 
   // t=1.8s: 播报（打字机效果完成后弹出终章弹窗）
@@ -1836,18 +1853,19 @@ function init(){
   // 预加载所有音频src
   Object.keys(AUDIO).forEach(id=>{
     const el = _sndId(id);
-    if(el && AUDIO[id]) el.src = AUDIO[id];
+    if(el && AUDIO[id]) el.src = AUDIO_PATH + AUDIO[id];
   });
   // 立即启动BGM
   setTimeout(()=>playBgmInvest(), 200);
   // 全局hover音效
   document.addEventListener('mouseenter', e=>{
     const t = e.target;
+    if(!t.closest) return;
     if(t.closest('.nav-btn.unlocked')||t.closest('.submit-btn')||t.closest('.wish-submit-btn')){
       _snd('switch', 0.3);
     }
     if(t.closest('.drag-card')||t.closest('.silhouette-card')||t.closest('.capsule')||t.closest('.quiz-option')){
-      _snd('paper', 0.25);
+      _snd('snap', 0.25);
     }
   }, true);
   // 第一页的标题做打字机效果
